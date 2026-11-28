@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>خطة الأسبوع الأول</title>
-<meta name="description" content="خطة الأسبوع الأول من السبت إلى الخميس: تختار لكل يوم مقرره، والحفظ ثابت كل يوم.">
+<meta name="description" content="خطة الأسبوع الأول من السبت إلى الخميس: توزّع المقررات والحفظ على الأيام اللي تبيها، وتحفظ خطتك PDF.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:title" content="خطة الأسبوع الأول">
-<meta property="og:description" content="تختار لكل يوم مقرره، والحفظ ثابت كل يوم.">
+<meta property="og:description" content="توزّع المقررات والحفظ على الأيام اللي تبيها، وتحفظ خطتك PDF.">
 <meta name="theme-color" content="#F3F5F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1412" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231E6E5A%22/%3E%3Cpath d=%22M9 16.5l4.5 4.5L23 11.5%22 fill=%22none%22 stroke=%22white%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
@@ -17,8 +17,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
 /* Layout: header (title, madhhab line, links) → the distribution panel (a course × day grid of
-   checkboxes inside <details>) → progress and legend → six day cards built from that grid, with
-   Friday as one slim full-width band. A modal <dialog> asks the madhhab on the first visit. */
+   checkboxes inside <details>, memorization included, plus the PDF button) → progress and legend →
+   six day cards built from that grid, with Friday as one slim full-width band. A modal <dialog>
+   asks the madhhab on the first visit. The PDF is drawn on a canvas and wrapped in a hand-built
+   PDF file, so Arabic shaping comes from the browser and no library is loaded. */
 :root{
   --bg:#F3F5F3; --surface:#FFFFFF; --ink:#16201C; --muted:#5B6862; --line:#DCE2DE; --track:#E3E8E5;
   --sharia:#1E6E5A; --manhaj:#2D5CA6; --tazkiya:#93640F; --review:#74469A;
@@ -67,6 +69,8 @@ h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem, 5vw, 3re
   font-weight:600; text-decoration:none; white-space:nowrap;
 }
 .btn:hover{opacity:.88}
+button.btn{border:0; cursor:pointer; font-size:1rem}
+button.btn[aria-disabled="true"]{opacity:.6; cursor:progress}
 .link{
   background:none; border:0; padding:0; min-height:44px; cursor:pointer;
   font-weight:600; color:var(--ink); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px;
@@ -115,11 +119,6 @@ h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem, 5vw, 3re
 .mx-name{display:grid; padding-block:8px; padding-inline-end:10px; min-width:0; line-height:1.45}
 .mx-title{font-weight:600}
 .mx-lim{color:var(--muted); font-size:.8rem}
-.mx-all{
-  grid-column:2 / -1; margin-block:8px; padding-block:6px; border-radius:8px; text-align:center;
-  font-size:.86rem; font-weight:600; color:var(--c);
-  background:color-mix(in srgb, var(--c) 11%, transparent);
-}
 .cell{display:grid; place-items:center; min-block-size:46px; border-radius:8px; cursor:pointer}
 .cell:hover{background:var(--track)}
 .cell:has(input:disabled){cursor:not-allowed}
@@ -129,13 +128,13 @@ h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem, 5vw, 3re
   .mx-row{grid-template-columns:repeat(6, minmax(0,1fr))}
   .mx-head > :first-child{display:none}
   .mx-name{grid-column:1 / -1; padding-block:10px 0; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px}
-  .mx-all{grid-column:1 / -1; margin-block:6px 10px}
   .dh{font-size:.78rem}
 }
 
 .plan-side{display:grid; gap:10px; align-content:end}
 .plan-note{margin:0; color:var(--muted); font-size:.9rem; max-width:44ch}
 .plan-actions{display:flex; flex-wrap:wrap; gap:8px}
+.pdf-msg{margin:0; min-block-size:1.7em; font-size:.9rem; font-weight:600; color:var(--sharia)}
 
 /* Shared checkbox look (grid cells and task rows) */
 .box{
@@ -234,7 +233,7 @@ dialog p{margin:6px 0 0; color:var(--muted)}
   <header class="top">
     <div class="top-text">
       <h1>خطة الأسبوع الأول</h1>
-      <p class="lede">من السبت إلى الخميس، والجمعة إجازة. تختار لكل يوم مقرره، وحفظ عمدة الأحكام ثابت كل يوم.</p>
+      <p class="lede">من السبت إلى الخميس، والجمعة إجازة. توزّع المقررات والحفظ على الأيام اللي تبيها، ولما تخلص تحفظ خطتك PDF على جهازك.</p>
       <p class="mad-line" id="mad-line" hidden>
         <span id="mad-text"></span>
         <button type="button" class="link" id="mad-open" command="show-modal" commandfor="mad"></button>
@@ -254,11 +253,13 @@ dialog p{margin:6px 0 0; color:var(--muted)}
     <div class="plan-body">
       <div class="matrix" id="matrix"></div>
       <div class="plan-side">
-        <p class="plan-note">علّم اليوم اللي تبيه لكل مقرر. لو اخترت لمقرر أكثر من يوم، ينقسم نصيبه بينها بالترتيب.</p>
+        <p class="plan-note">علّم اليوم اللي تبيه لكل مقرر، والحفظ مثله. لو اخترت لمقرر أكثر من يوم، ينقسم نصيبه بينها بالترتيب.</p>
         <div class="plan-actions">
+          <button type="button" class="btn" id="pdf">احفظ الخطة PDF</button>
           <button type="button" class="ghost" id="suggest">التوزيع المقترح</button>
           <button type="button" class="ghost" id="clear">امسح التوزيع</button>
         </div>
+        <p class="pdf-msg" id="pdf-msg" role="status"></p>
       </div>
     </div>
   </details>
@@ -284,7 +285,7 @@ dialog p{margin:6px 0 0; color:var(--muted)}
   </main>
 
   <noscript><p class="foot">الجدول يحتاج تشغيل JavaScript في المتصفح.</p></noscript>
-  <p class="foot">التوزيع والمذهب وعلامات الإنجاز تنحفظ في هذا المتصفح فقط. الحفظ صفحتان يوميًا من عمدة الأحكام، وتثبيت كامل يوم الخميس.</p>
+  <p class="foot">التوزيع والمذهب وعلامات الإنجاز تنحفظ في هذا المتصفح فقط. عشان تكون الخطة معك في أي مكان، احفظها PDF من زر «احفظ الخطة PDF».</p>
 </div>
 
 <dialog id="mad" aria-labelledby="mad-title">
@@ -315,16 +316,6 @@ dialog p{margin:6px 0 0; color:var(--muted)}
   var ORDER = DAYS.map(function(d){ return d.k; });
   var MAD = {hanafi:'الحنفي', maliki:'المالكي', shafii:'الشافعي', hanbali:'الحنبلي'};
 
-  // Daily memorization: fixed, never moved by the distribution.
-  var HIFZ = {
-    sat:['حفظ عمدة الأحكام','ص 13 إلى 14'],
-    sun:['حفظ عمدة الأحكام','ص 15 إلى 16'],
-    mon:['حفظ عمدة الأحكام','ص 17 إلى 18'],
-    tue:['حفظ عمدة الأحكام','ص 19 إلى 20'],
-    wed:['حفظ عمدة الأحكام','ص 21 إلى 23'],
-    thu:['تثبيت حفظ عمدة الأحكام','مراجعة ص 13 إلى 23 كاملة']
-  };
-
   function pages(ch){ return function(a, b){ return 'ص ' + ch[a][0] + ' إلى ' + ch[b][1]; }; }
   function ordinal(prefix, both){
     var o = ['الأول','الثاني'];
@@ -339,6 +330,10 @@ dialog p{margin:6px 0 0; color:var(--muted)}
   var COURSES = [
     {id:'taysir', name:'تيسير العلام', sec:'sharia', n:6,
       fmt:pages([[5,14],[15,24],[25,34],[35,44],[45,54],[55,65]])},
+    {id:'hifz', name:'حفظ عمدة الأحكام', short:'حفظ العمدة', sec:'sharia', n:5, lim:'أقصاه 5 أيام',
+      fmt:pages([[13,14],[15,16],[17,18],[19,20],[21,23]])},
+    {id:'tathbit', name:'تثبيت حفظ عمدة الأحكام', short:'تثبيت الحفظ', sec:'sharia', n:1, lim:'يوم واحد',
+      fmt:function(){ return 'مراجعة ص 13 إلى 23 كاملة'; }},
     {id:'fiqh', name:'فقه العبادات', sec:'sharia', n:6, fmt:function(a, b, i, k){
       if (state.mad === 'shafii') return 'المقاطع ' + FIQH_SHAFII[a][0] + ' إلى ' + FIQH_SHAFII[b][1];
       if (!MAD[state.mad]) return 'اختر مذهبك من أعلى الصفحة';
@@ -368,8 +363,10 @@ dialog p{margin:6px 0 0; color:var(--muted)}
   var BY = {};
   COURSES.forEach(function(c){ BY[c.id] = c; });
 
-  // Suggested start: one main course per day; the short reviews and the weekly majlis share the last two days.
-  var SUGGESTED = {taysir:['sat'], fiqh:['sun'], tafsir:['mon'], asma:['tue'], markaz:['wed'], minhaj:['wed'], madkhal:['thu'], majlis:['thu']};
+  // Suggested start: one main course per day, memorization Saturday to Wednesday with its review on
+  // Thursday; the short reviews and the weekly majlis share the last two days.
+  var SUGGESTED = {taysir:['sat'], hifz:['sat','sun','mon','tue','wed'], tathbit:['thu'], fiqh:['sun'], tafsir:['mon'], asma:['tue'],
+                   markaz:['wed'], minhaj:['wed'], madkhal:['thu'], majlis:['thu']};
 
   var KEY = 'week1-plan-v2';
   var state = null;
@@ -378,7 +375,10 @@ dialog p{margin:6px 0 0; color:var(--muted)}
   if (!state.assign || typeof state.assign !== 'object') state.assign = copy(SUGGESTED);
   if (!state.done || typeof state.done !== 'object') state.done = {};
   if (!MAD[state.mad]) state.mad = '';
-  COURSES.forEach(function(c){ state.assign[c.id] = tidy(c, state.assign[c.id]); });
+  // A course missing from a saved plan (added after it was saved) starts from the suggestion.
+  COURSES.forEach(function(c){
+    state.assign[c.id] = tidy(c, c.id in state.assign ? state.assign[c.id] : SUGGESTED[c.id]);
+  });
 
   function copy(o){ return JSON.parse(JSON.stringify(o)); }
   function tidy(c, list){
@@ -427,11 +427,7 @@ dialog p{margin:6px 0 0; color:var(--muted)}
       head.append(s);
     });
 
-    var fixed = el('div', 'mx-row mx-fixed s-sharia');
-    var fn = el('span', 'mx-name');
-    fn.append(el('span', 'mx-title', 'حفظ عمدة الأحكام'));
-    fixed.append(fn, el('span', 'mx-all', 'ثابت كل يوم'));
-    matrix.append(head, fixed);
+    matrix.append(head);
 
     COURSES.forEach(function(c){
       var row = el('div', 'mx-row s-' + c.sec);
@@ -515,9 +511,22 @@ dialog p{margin:6px 0 0; color:var(--muted)}
     return li;
   }
 
-  function renderDays(){
-    var parts = {};
+  // One list per day: [{sec, key, name, sub}], shared by the cards and the PDF.
+  function dayItems(){
+    var parts = {}, out = {};
     COURSES.forEach(function(c){ parts[c.id] = split(c); });
+    DAYS.forEach(function(d){
+      out[d.k] = [];
+      COURSES.forEach(function(c){
+        var p = parts[c.id][d.k];
+        if (p != null) out[d.k].push({sec:c.sec, key:d.k + ':' + c.id, name:courseName(c), sub:p});
+      });
+    });
+    return out;
+  }
+
+  function renderDays(){
+    var items = dayItems();
     var frag = document.createDocumentFragment();
 
     DAYS.forEach(function(d){
@@ -529,14 +538,9 @@ dialog p{margin:6px 0 0; color:var(--muted)}
       if (d.d === todayIdx) { card.classList.add('is-today'); nm.append(el('span', 'pill', 'اليوم')); }
       head.append(nm, el('span', 'count'));
 
-      var ul = el('ul', 'tasks'), any = false;
-      COURSES.forEach(function(c){
-        var p = parts[c.id][d.k];
-        if (p == null) return;
-        any = true;
-        ul.append(task(c.sec, d.k + ':' + c.id, courseName(c), p));
-      });
-      if (!any) {
+      var ul = el('ul', 'tasks');
+      items[d.k].forEach(function(it){ ul.append(task(it.sec, it.key, it.name, it.sub)); });
+      if (!items[d.k].length) {
         var li = el('li', 'empty');
         li.append(el('span', null, 'ما اخترت مقرر لهذا اليوم.'));
         var b = el('button', 'link', 'اختر من التوزيع');
@@ -545,7 +549,6 @@ dialog p{margin:6px 0 0; color:var(--muted)}
         li.append(b);
         ul.append(li);
       }
-      ul.append(task('sharia', d.k + ':hifz', HIFZ[d.k][0], HIFZ[d.k][1]));
 
       card.append(head, ul);
       frag.append(card);
@@ -620,6 +623,214 @@ dialog p{margin:6px 0 0; color:var(--muted)}
   if (!('commandForElement' in HTMLButtonElement.prototype)) {
     madOpen.addEventListener('click', function(){ dlg.showModal(); });
   }
+
+  /* ---------- PDF ---------- */
+  // Each A4 page is drawn on a canvas (the browser shapes the Arabic and the bidi digits), saved
+  // as a JPEG, and placed full-page in a small PDF written by hand below. No library, no network.
+  var PAGE_W = 595.28, PAGE_H = 841.89, SCALE = 1654 / PAGE_W;   // A4 at 200 dpi
+  var M = 40, COL_GAP = 16, COL_W = (PAGE_W - 2 * M - COL_GAP) / 2;
+  var PAD = 12, BOX = 9, BOX_GAP = 7, TEXT_W = COL_W - 2 * PAD - BOX - BOX_GAP;
+  var HEAD_H = 32, NAME_LH = 15, SUB_LH = 13, ITEM_GAP = 8;
+  var INK = {ink:'#16201C', muted:'#5B6862', line:'#DCE2DE',
+             sharia:'#1E6E5A', manhaj:'#2D5CA6', tazkiya:'#93640F', review:'#74469A'};
+  var DISPLAY = '"Amiri", "Noto Naskh Arabic", serif';
+  var BODY = '"IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif';
+  var SECTIONS = [['sharia','القسم الشرعي'], ['manhaj','المنهجي الإصلاحي'], ['tazkiya','التزكوي'], ['review','المراجعة']];
+
+  function rr(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+  function hline(ctx, x1, x2, y){
+    ctx.strokeStyle = INK.line; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+  }
+  function wrapText(ctx, text, max){
+    var lines = [], cur = '';
+    text.split(' ').forEach(function(w){
+      var t = cur ? cur + ' ' + w : w;
+      if (cur && ctx.measureText(t).width > max) { lines.push(cur); cur = w; } else cur = t;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function layoutDay(ctx, list){
+    var rows = [], h = PAD + HEAD_H;
+    list.forEach(function(it, i){
+      ctx.font = '600 10.5px ' + BODY;
+      var nl = wrapText(ctx, it.name, TEXT_W);
+      ctx.font = '400 9px ' + BODY;
+      var sl = wrapText(ctx, it.sub, TEXT_W);
+      var ih = nl.length * NAME_LH + sl.length * SUB_LH;
+      rows.push({it:it, nl:nl, sl:sl, h:ih});
+      h += ih + (i < list.length - 1 ? ITEM_GAP * 2 : 0);
+    });
+    if (!list.length) h += SUB_LH;
+    return {rows:rows, h:h + PAD};
+  }
+
+  function drawDay(ctx, x, y, w, h, day, lay){
+    var right = x + w - PAD;
+    ctx.strokeStyle = INK.line; ctx.lineWidth = 0.8;
+    rr(ctx, x, y, w, h, 7); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillStyle = INK.ink;
+    ctx.font = '700 15px ' + DISPLAY;
+    ctx.fillText(day.n, right, y + PAD + 15);
+    hline(ctx, x + PAD, right, y + PAD + HEAD_H - 8);
+    var cy = y + PAD + HEAD_H;
+    if (!lay.rows.length) {
+      ctx.font = '400 9px ' + BODY; ctx.fillStyle = INK.muted;
+      ctx.fillText('ما فيه مقرر في هذا اليوم.', right, cy + 9.5);
+      return;
+    }
+    lay.rows.forEach(function(r, i){
+      ctx.strokeStyle = INK[r.it.sec]; ctx.lineWidth = 1.2;
+      rr(ctx, right - BOX, cy + 3, BOX, BOX, 2); ctx.stroke();
+      var tx = right - BOX - BOX_GAP, ty = cy;
+      ctx.fillStyle = INK.ink; ctx.font = '600 10.5px ' + BODY;
+      r.nl.forEach(function(l){ ctx.fillText(l, tx, ty + 11); ty += NAME_LH; });
+      ctx.fillStyle = INK.muted; ctx.font = '400 9px ' + BODY;
+      r.sl.forEach(function(l){ ctx.fillText(l, tx, ty + 9.5); ty += SUB_LH; });
+      cy += r.h;
+      if (i < lay.rows.length - 1) { hline(ctx, x + PAD, right, cy + ITEM_GAP); cy += ITEM_GAP * 2; }
+    });
+  }
+
+  async function drawPages(){
+    try {
+      await Promise.all([
+        document.fonts.load('700 15px ' + DISPLAY, 'خطة الأسبوع الأول'),
+        document.fonts.load('600 10.5px ' + BODY, 'تيسير العلام 0123456789'),
+        document.fonts.load('400 9px ' + BODY, 'ص 0123456789')
+      ]);
+    } catch (e) {}
+
+    var items = dayItems(), pages = [], ctx, y;
+    var right = PAGE_W - M;
+    function newPage(){
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(PAGE_W * SCALE);
+      cv.height = Math.round(PAGE_H * SCALE);
+      ctx = cv.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.scale(SCALE, SCALE);
+      ctx.direction = 'rtl';
+      pages.push(cv);
+      y = M;
+    }
+    newPage();
+
+    ctx.textAlign = 'right'; ctx.fillStyle = INK.ink;
+    ctx.font = '700 26px ' + DISPLAY;
+    ctx.fillText('خطة الأسبوع الأول', right, y + 26);
+    ctx.font = '400 10px ' + BODY; ctx.fillStyle = INK.muted;
+    ctx.fillText((MAD[state.mad] ? 'المذهب ' + MAD[state.mad] + '. ' : '') + 'من السبت إلى الخميس، والجمعة إجازة.', right, y + 50);
+    y += 64;
+    hline(ctx, M, right, y);
+    y += 16;
+
+    for (var r = 0; r < DAYS.length; r += 2) {
+      var a = DAYS[r], b = DAYS[r + 1];
+      var la = layoutDay(ctx, items[a.k]), lb = layoutDay(ctx, items[b.k]);
+      var h = Math.max(la.h, lb.h);
+      if (y + h > PAGE_H - M) newPage();
+      drawDay(ctx, right - COL_W, y, COL_W, h, a, la);   // RTL: the earlier day takes the right column
+      drawDay(ctx, M, y, COL_W, h, b, lb);
+      y += h + COL_GAP;
+    }
+
+    if (y + 36 + 30 > PAGE_H - M) newPage();
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = INK.line; ctx.lineWidth = 0.8;
+    rr(ctx, M, y, PAGE_W - 2 * M, 36, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.textAlign = 'right'; ctx.fillStyle = INK.ink; ctx.font = '700 14px ' + DISPLAY;
+    ctx.fillText('الجمعة', right - PAD, y + 23);
+    ctx.textAlign = 'left'; ctx.fillStyle = INK.muted; ctx.font = '400 9.5px ' + BODY;
+    ctx.fillText('إجازة، ما فيها مقررات.', M + PAD, y + 22);
+    y += 36 + 18;
+
+    ctx.textAlign = 'right'; ctx.font = '400 9px ' + BODY;
+    var lx = right;
+    SECTIONS.forEach(function(s){
+      ctx.strokeStyle = INK[s[0]]; ctx.lineWidth = 1.2;
+      rr(ctx, lx - 8, y, 8, 8, 2); ctx.stroke();
+      ctx.fillStyle = INK.muted;
+      ctx.fillText(s[1], lx - 13, y + 7.5);
+      lx -= 13 + ctx.measureText(s[1]).width + 18;
+    });
+
+    return Promise.all(pages.map(function(cv){
+      return new Promise(function(res, rej){
+        cv.toBlob(function(b){
+          if (!b) return rej(new Error('toBlob'));
+          b.arrayBuffer().then(function(ab){ res({w:cv.width, h:cv.height, data:new Uint8Array(ab)}); }, rej);
+        }, 'image/jpeg', 0.92);
+      });
+    }));
+  }
+
+  // Minimal PDF 1.4: catalog, page tree, and per page one page object, its content stream and one
+  // DCT (JPEG) image drawn over the whole A4 page.
+  function pdfBlob(imgs){
+    var parts = [], len = 0, offs = [];
+    function bytes(s){ var b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return b; }
+    function put(x){ var b = typeof x === 'string' ? bytes(x) : x; parts.push(b); len += b.length; }
+    function obj(id, body){ offs[id] = len; put(id + ' 0 obj\n'); body(); put('\nendobj\n'); }
+
+    put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    var size = 3 + imgs.length * 3;
+    obj(1, function(){ put('<< /Type /Catalog /Pages 2 0 R >>'); });
+    obj(2, function(){
+      put('<< /Type /Pages /Count ' + imgs.length + ' /Kids [' +
+          imgs.map(function(_, i){ return (3 + i * 3) + ' 0 R'; }).join(' ') + '] >>');
+    });
+    imgs.forEach(function(img, i){
+      var pid = 3 + i * 3, cid = pid + 1, iid = pid + 2;
+      var cs = 'q ' + PAGE_W + ' 0 0 ' + PAGE_H + ' 0 0 cm /Im0 Do Q';
+      obj(pid, function(){
+        put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PAGE_W + ' ' + PAGE_H + ']' +
+            ' /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>');
+      });
+      obj(cid, function(){ put('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'); });
+      obj(iid, function(){
+        put('<< /Type /XObject /Subtype /Image /Width ' + img.w + ' /Height ' + img.h +
+            ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + img.data.length + ' >>\nstream\n');
+        put(img.data);
+        put('\nendstream');
+      });
+    });
+    var xref = len, table = 'xref\n0 ' + size + '\n0000000000 65535 f \n';
+    for (var id = 1; id < size; id++) table += String(offs[id]).padStart(10, '0') + ' 00000 n \n';
+    put(table + 'trailer\n<< /Size ' + size + ' /Root 1 0 R /Info << /Title (Week 1 plan) >> >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, {type:'application/pdf'});
+  }
+
+  var pdfBtn = document.getElementById('pdf'), pdfMsg = document.getElementById('pdf-msg'), busy = false;
+  pdfBtn.addEventListener('click', async function(){
+    if (busy) return;
+    busy = true;
+    var label = pdfBtn.textContent;
+    pdfBtn.setAttribute('aria-disabled', 'true');
+    pdfBtn.textContent = 'نجهّز الملف…';
+    pdfMsg.textContent = '';
+    try {
+      var url = URL.createObjectURL(pdfBlob(await drawPages()));
+      var link = el('a');
+      link.href = url;
+      link.download = 'خطة-الأسبوع-الأول.pdf';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+      pdfMsg.textContent = 'تم، الملف في التنزيلات على جهازك.';
+    } catch (e) {
+      pdfMsg.textContent = 'ما قدرت أجهّز الملف، جرّب مرة ثانية.';
+    }
+    pdfBtn.textContent = label;
+    pdfBtn.removeAttribute('aria-disabled');
+    busy = false;
+  });
 
   buildMatrix();
   syncMatrix();

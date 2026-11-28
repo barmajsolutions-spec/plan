@@ -3,19 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="جدول مقررات الأسبوع الأول على ستة أيام، والجمعة إجازة.">
 <title>خطة الأسبوع الأول</title>
+<meta name="description" content="خطة الأسبوع الأول من السبت إلى الخميس: تختار لكل يوم مقرره، والحفظ ثابت كل يوم.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="خطة الأسبوع الأول">
+<meta property="og:description" content="تختار لكل يوم مقرره، والحفظ ثابت كل يوم.">
+<meta name="theme-color" content="#F3F5F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%231E6E5A%22/%3E%3Cpath d=%22M9 16.5l4.5 4.5L23 11.5%22 fill=%22none%22 stroke=%22white%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}</style>
 <style>
-/* Layout: header (title, progress, legend) then six day cards in a 3 / 2 / 1 column grid; Friday closes the grid as one slim full-width band. */
+/* Layout: header (title, madhhab line, links) → the distribution panel (a course × day grid of
+   checkboxes inside <details>) → progress and legend → six day cards built from that grid, with
+   Friday as one slim full-width band. A modal <dialog> asks the madhhab on the first visit. */
 :root{
   --bg:#F3F5F3; --surface:#FFFFFF; --ink:#16201C; --muted:#5B6862; --line:#DCE2DE; --track:#E3E8E5;
   --sharia:#1E6E5A; --manhaj:#2D5CA6; --tazkiya:#93640F; --review:#74469A;
   --display:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
   --body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -30,30 +40,117 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.7}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.7; accent-color:var(--sharia); caret-color:var(--sharia)}
+[hidden]{display:none!important}
 ::selection{background:var(--sharia); color:var(--surface)}
+button{font:inherit; color:inherit}
+.sr{position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
 
 .wrap{
   max-width:1120px; margin-inline:auto;
-  padding-block:40px 56px;
-  padding-left:max(16px, env(safe-area-inset-left, 0px));
-  padding-right:max(16px, env(safe-area-inset-right, 0px));
-  display:grid; gap:28px;
+  padding-block:max(40px, env(safe-area-inset-top, 0px)) max(56px, env(safe-area-inset-bottom, 0px));
+  padding-inline:max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  display:grid; gap:24px;
 }
 
 /* Header */
 .top{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px}
 .top-text{display:grid; gap:6px; min-width:0}
 h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem, 5vw, 3rem); line-height:1.25; margin:0; text-wrap:balance}
-.lede{margin:0; color:var(--muted); max-width:58ch}
+.lede{margin:0; color:var(--muted); max-width:66ch; text-wrap:pretty}
+.mad-line{margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px}
+.mad-line b{font-weight:600}
 .btn{
   display:inline-flex; align-items:center; min-height:46px; padding-inline:20px;
   border-radius:10px; background:var(--ink); color:var(--bg);
   font-weight:600; text-decoration:none; white-space:nowrap;
 }
 .btn:hover{opacity:.88}
-.btn:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+.link{
+  background:none; border:0; padding:0; min-height:44px; cursor:pointer;
+  font-weight:600; color:var(--ink); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px;
+}
+.link:hover{text-decoration-thickness:2px}
+.ghost{
+  min-height:44px; padding-inline:16px; border-radius:10px; cursor:pointer;
+  border:1px solid var(--line); background:transparent; font-weight:600; font-size:.92rem;
+}
+.ghost:hover{background:var(--track)}
+:is(.btn,.link,.ghost,summary,.mad-grid button):focus-visible{outline:2px solid var(--ink); outline-offset:3px; border-radius:8px}
 
+/* Distribution panel */
+.plan{background:var(--surface); border:1px solid var(--line); border-radius:12px}
+.plan > summary{
+  list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px 18px; min-height:60px; border-radius:12px;
+}
+.plan > summary::-webkit-details-marker{display:none}
+.sum-text{display:grid; gap:0; min-width:0}
+.sum-title{font-family:var(--display); font-weight:700; font-size:1.5rem; line-height:1.3}
+.sum-status{color:var(--muted); font-size:.92rem}
+.sum-status.is-left{color:var(--tazkiya); font-weight:600}
+.chev{flex:none; inline-size:22px; block-size:22px; color:var(--muted); transition:rotate .25s var(--ease-out)}
+.plan[open] .chev{rotate:180deg}
+
+.plan::details-content{interpolate-size:allow-keywords; overflow:clip; contain:layout}
+.plan:not([open])::details-content{block-size:0}
+@media (prefers-reduced-motion: no-preference){
+  .plan::details-content{
+    transition:block-size .3s var(--ease-out), content-visibility .3s, display .3s;
+    transition-behavior:allow-discrete;
+  }
+}
+
+.plan-body{container-type:inline-size; padding:0 18px 18px; display:grid; gap:14px; border-top:1px solid var(--line)}
+@media (min-width:980px){
+  .plan-body{grid-template-columns:minmax(0,760px) minmax(0,1fr); column-gap:40px; align-items:end}
+}
+.matrix{min-width:0}
+.mx-row{display:grid; grid-template-columns:minmax(0,1fr) repeat(6, minmax(40px, 72px)); column-gap:2px; align-items:center}
+.mx-row + .mx-row{border-top:1px solid var(--line)}
+.mx-head{position:sticky; top:0; background:var(--surface); z-index:1}
+.dh{text-align:center; font-size:.84rem; color:var(--muted); padding-block:12px 8px}
+.dh.is-today{color:var(--ink); font-weight:600}
+.mx-name{display:grid; padding-block:8px; padding-inline-end:10px; min-width:0; line-height:1.45}
+.mx-title{font-weight:600}
+.mx-lim{color:var(--muted); font-size:.8rem}
+.mx-all{
+  grid-column:2 / -1; margin-block:8px; padding-block:6px; border-radius:8px; text-align:center;
+  font-size:.86rem; font-weight:600; color:var(--c);
+  background:color-mix(in srgb, var(--c) 11%, transparent);
+}
+.cell{display:grid; place-items:center; min-block-size:46px; border-radius:8px; cursor:pointer}
+.cell:hover{background:var(--track)}
+.cell:has(input:disabled){cursor:not-allowed}
+.cell:has(input:disabled):hover{background:transparent}
+
+@container (inline-size < 420px){
+  .mx-row{grid-template-columns:repeat(6, minmax(0,1fr))}
+  .mx-head > :first-child{display:none}
+  .mx-name{grid-column:1 / -1; padding-block:10px 0; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px}
+  .mx-all{grid-column:1 / -1; margin-block:6px 10px}
+  .dh{font-size:.78rem}
+}
+
+.plan-side{display:grid; gap:10px; align-content:end}
+.plan-note{margin:0; color:var(--muted); font-size:.9rem; max-width:44ch}
+.plan-actions{display:flex; flex-wrap:wrap; gap:8px}
+
+/* Shared checkbox look (grid cells and task rows) */
+.box{
+  appearance:none; -webkit-appearance:none; margin:0; flex:none;
+  inline-size:20px; block-size:20px; border-radius:5px;
+  border:2px solid var(--c); background:transparent; cursor:pointer;
+  transition:background-color .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+.box:checked{background:var(--c); box-shadow:inset 0 0 0 3px var(--surface)}
+.box:disabled{opacity:.28; cursor:not-allowed}
+.box:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+@media (hover:hover){ .box:active:not(:disabled){scale:.92} }
+.box{transition-property:background-color, box-shadow, opacity, scale}
+
+/* Progress */
 .meta{display:grid; gap:14px; padding-block:18px; border-block:1px solid var(--line)}
 .progress{display:grid; gap:8px}
 .progress-label{margin:0; font-weight:500; font-variant-numeric:tabular-nums}
@@ -73,7 +170,7 @@ h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem, 5vw, 3re
 .day.is-today{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
 .day-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--line)}
 .day-name{display:flex; align-items:center; gap:10px}
-.day h2{font-family:var(--display); font-weight:700; font-size:1.65rem; line-height:1.2; margin:0}
+.day h2, .friday h2{font-family:var(--display); font-weight:700; font-size:1.65rem; line-height:1.2; margin:0}
 .pill{font-size:.78rem; font-weight:600; line-height:1; padding:6px 10px; border-radius:99px; background:var(--ink); color:var(--bg)}
 .count{color:var(--muted); font-size:.9rem; font-variant-numeric:tabular-nums; white-space:nowrap}
 .day.is-done .count{color:var(--sharia); font-weight:600}
@@ -81,18 +178,12 @@ h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem, 5vw, 3re
 .tasks{list-style:none; margin:0; padding:0}
 .tasks li + li{border-top:1px solid var(--line)}
 .tasks label{display:grid; grid-template-columns:22px minmax(0,1fr); gap:12px; align-items:start; padding-block:11px; min-height:46px; cursor:pointer}
-.tasks input{
-  appearance:none; -webkit-appearance:none; margin:3px 0 0;
-  inline-size:20px; block-size:20px; border-radius:5px;
-  border:2px solid var(--c); background:transparent; cursor:pointer;
-  transition:background-color .15s ease, box-shadow .15s ease;
-}
-.tasks input:checked{background:var(--c); box-shadow:inset 0 0 0 3px var(--surface)}
-.tasks input:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+.tasks .box{margin-top:3px}
 .t{display:grid; gap:1px; min-width:0}
 .t-name{font-weight:600}
 .t-sub{color:var(--muted); font-size:.9rem; font-variant-numeric:tabular-nums}
-.tasks label:has(input:checked) .t-name{color:var(--muted); text-decoration:line-through; text-decoration-thickness:1px}
+.tasks label:has(.box:checked) .t-name{color:var(--muted); text-decoration:line-through; text-decoration-thickness:1px}
+.tasks .empty{display:flex; flex-wrap:wrap; align-items:center; gap:0 10px; padding-block:6px; color:var(--muted)}
 
 .s-sharia{--c:var(--sharia)} .s-manhaj{--c:var(--manhaj)} .s-tazkiya{--c:var(--tazkiya)} .s-review{--c:var(--review)}
 
@@ -101,29 +192,80 @@ h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem, 5vw, 3re
   border:1px dashed var(--line); border-radius:12px; padding:14px 18px;
 }
 .friday.is-today{border-style:solid; border-color:var(--ink)}
-.friday h2{font-family:var(--display); font-weight:700; font-size:1.65rem; line-height:1.2; margin:0}
 .friday p{margin:0; color:var(--muted)}
 
-.foot{margin:0; color:var(--muted); font-size:.88rem; max-width:70ch}
+.foot{margin:0; color:var(--muted); font-size:.88rem; max-width:70ch; text-wrap:pretty}
 
-@media (prefers-reduced-motion: reduce){ .bar span, .tasks input{transition:none} }
+/* Madhhab dialog */
+dialog{
+  inline-size:min(440px, calc(100% - 32px)); padding:26px 24px 20px; border:0; border-radius:16px;
+  background:var(--surface); color:var(--ink);
+  box-shadow:0 30px 80px -24px rgb(0 0 0 / .45);
+}
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{background:rgb(8 12 10 / .5); overflow:hidden; overscroll-behavior:contain}
+dialog:focus-visible, dialog h1:focus{outline:none}
+dialog h1{font-size:2.1rem; line-height:1.3}
+dialog p{margin:6px 0 0; color:var(--muted)}
+.mad-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-block:20px 4px}
+.mad-grid button{
+  min-height:64px; border-radius:12px; cursor:pointer;
+  border:1px solid var(--line); background:var(--bg);
+  font-family:var(--display); font-weight:700; font-size:1.4rem; line-height:1.2;
+  transition:border-color .15s ease, scale .12s var(--ease-out);
+}
+.mad-grid button:hover{border-color:var(--ink)}
+.mad-grid button:active{scale:.97}
+.mad-grid button[aria-current="true"]{border-color:var(--sharia); box-shadow:inset 0 0 0 1px var(--sharia)}
+.mad-foot{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px}
+.mad-foot p{margin:0; font-size:.88rem}
+@media (prefers-reduced-motion: no-preference){
+  dialog[open]{transition:opacity .22s var(--ease-out), translate .22s var(--ease-out)}
+  @starting-style{ dialog[open]{opacity:0; translate:0 8px} }
+}
+
+@media (prefers-reduced-motion: reduce){ .bar span, .box, .chev{transition:none} }
 </style>
 </head>
 <body>
 
-<div class="wrap" dir="rtl" lang="ar">
+<div class="wrap">
 
   <header class="top">
     <div class="top-text">
       <h1>خطة الأسبوع الأول</h1>
-      <p class="lede">ستة أيام من السبت إلى الخميس، والجمعة إجازة. الفقه على سلسلة الشافعي فقط، وكل يوم فيه نصيب من الأقسام الأربعة تقريبًا.</p>
+      <p class="lede">من السبت إلى الخميس، والجمعة إجازة. تختار لكل يوم مقرره، وحفظ عمدة الأحكام ثابت كل يوم.</p>
+      <p class="mad-line" id="mad-line" hidden>
+        <span id="mad-text"></span>
+        <button type="button" class="link" id="mad-open" command="show-modal" commandfor="mad"></button>
+      </p>
     </div>
     <a class="btn" href="https://t.me/c/4340702608/387" target="_blank" rel="noopener">روابط المواد</a>
   </header>
 
+  <details class="plan" id="plan" open>
+    <summary>
+      <span class="sum-text">
+        <span class="sum-title">توزيع المقررات</span>
+        <span class="sum-status" id="status"></span>
+      </span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </summary>
+    <div class="plan-body">
+      <div class="matrix" id="matrix"></div>
+      <div class="plan-side">
+        <p class="plan-note">علّم اليوم اللي تبيه لكل مقرر. لو اخترت لمقرر أكثر من يوم، ينقسم نصيبه بينها بالترتيب.</p>
+        <div class="plan-actions">
+          <button type="button" class="ghost" id="suggest">التوزيع المقترح</button>
+          <button type="button" class="ghost" id="clear">امسح التوزيع</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
   <section class="meta" aria-label="التقدم">
     <div class="progress">
-      <p class="progress-label">أنجزت <b id="done">0</b> من <b id="total">35</b> مهمة</p>
+      <p class="progress-label">أنجزت <b id="done">0</b> من <b id="total">0</b> مهمة</p>
       <div class="bar" aria-hidden="true"><span id="fill"></span></div>
     </div>
     <ul class="legend">
@@ -134,135 +276,356 @@ h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem, 5vw, 3re
     </ul>
   </section>
 
-  <main class="days">
-
-    <article class="day" data-day="6">
-      <div class="day-head"><div class="day-name"><h2>السبت</h2></div><span class="count">0 من 6</span></div>
-      <ul class="tasks">
-        <li class="s-sharia"><label><input type="checkbox" id="sat-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 5 إلى 14</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="sat-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 13 إلى 14</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="sat-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 1 إلى 3</span></span></label></li>
-        <li class="s-manhaj"><label><input type="checkbox" id="sat-4"><span class="t"><span class="t-name">مركزيات الإصلاح</span><span class="t-sub">المقطع الأول</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="sat-5"><span class="t"><span class="t-name">تفسير السعدي</span><span class="t-sub">سورة القمر، الآيات 1 إلى 32</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="sat-6"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 5 إلى 11</span></span></label></li>
-      </ul>
-    </article>
-
-    <article class="day" data-day="0">
-      <div class="day-head"><div class="day-name"><h2>الأحد</h2></div><span class="count">0 من 6</span></div>
-      <ul class="tasks">
-        <li class="s-sharia"><label><input type="checkbox" id="sun-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 15 إلى 24</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="sun-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 15 إلى 16</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="sun-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 4 إلى 6</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="sun-4"><span class="t"><span class="t-name">تفسير السعدي</span><span class="t-sub">سورة القمر، الآيات 33 إلى 55</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="sun-5"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 12 إلى 17</span></span></label></li>
-        <li class="s-review"><label><input type="checkbox" id="sun-6"><span class="t"><span class="t-name">مراجعة المنهاج من ميراث النبوة</span><span class="t-sub">الباب الأول</span></span></label></li>
-      </ul>
-    </article>
-
-    <article class="day" data-day="1">
-      <div class="day-head"><div class="day-name"><h2>الاثنين</h2></div><span class="count">0 من 6</span></div>
-      <ul class="tasks">
-        <li class="s-sharia"><label><input type="checkbox" id="mon-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 25 إلى 34</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="mon-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 17 إلى 18</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="mon-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 7 إلى 9</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="mon-4"><span class="t"><span class="t-name">تفسير السعدي</span><span class="t-sub">سورة الرحمن، الآيات 1 إلى 45</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="mon-5"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 18 إلى 23</span></span></label></li>
-        <li class="s-review"><label><input type="checkbox" id="mon-6"><span class="t"><span class="t-name">مراجعة ملخص المدخل إلى الفقه الإسلامي</span><span class="t-sub">النصف الأول</span></span></label></li>
-      </ul>
-    </article>
-
-    <article class="day" data-day="2">
-      <div class="day-head"><div class="day-name"><h2>الثلاثاء</h2></div><span class="count">0 من 6</span></div>
-      <ul class="tasks">
-        <li class="s-sharia"><label><input type="checkbox" id="tue-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 35 إلى 44</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="tue-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 19 إلى 20</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="tue-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 10 إلى 12</span></span></label></li>
-        <li class="s-manhaj"><label><input type="checkbox" id="tue-4"><span class="t"><span class="t-name">مركزيات الإصلاح</span><span class="t-sub">المقطع الثاني</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="tue-5"><span class="t"><span class="t-name">تفسير السعدي</span><span class="t-sub">سورة الرحمن، الآيات 46 إلى 78</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="tue-6"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 24 إلى 29</span></span></label></li>
-      </ul>
-    </article>
-
-    <article class="day" data-day="3">
-      <div class="day-head"><div class="day-name"><h2>الأربعاء</h2></div><span class="count">0 من 6</span></div>
-      <ul class="tasks">
-        <li class="s-sharia"><label><input type="checkbox" id="wed-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 45 إلى 54</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="wed-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 21 إلى 23</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="wed-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 13 إلى 14</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="wed-4"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 30 إلى 35</span></span></label></li>
-        <li class="s-review"><label><input type="checkbox" id="wed-5"><span class="t"><span class="t-name">مراجعة المنهاج من ميراث النبوة</span><span class="t-sub">الباب الثاني</span></span></label></li>
-        <li class="s-review"><label><input type="checkbox" id="wed-6"><span class="t"><span class="t-name">مراجعة ملخص المدخل إلى الفقه الإسلامي</span><span class="t-sub">النصف الثاني</span></span></label></li>
-      </ul>
-    </article>
-
-    <article class="day" data-day="4">
-      <div class="day-head"><div class="day-name"><h2>الخميس</h2></div><span class="count">0 من 5</span></div>
-      <ul class="tasks">
-        <li class="s-sharia"><label><input type="checkbox" id="thu-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 55 إلى 65</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="thu-2"><span class="t"><span class="t-name">تثبيت حفظ عمدة الأحكام</span><span class="t-sub">مراجعة ص 13 إلى 23 كاملة</span></span></label></li>
-        <li class="s-sharia"><label><input type="checkbox" id="thu-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 15 إلى 16</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="thu-4"><span class="t"><span class="t-name">مجلس الاستهداء الأسبوعي</span><span class="t-sub">انقله ليوم المجلس لو موعده غير الخميس</span></span></label></li>
-        <li class="s-tazkiya"><label><input type="checkbox" id="thu-5"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 36 إلى 42</span></span></label></li>
-      </ul>
-    </article>
-
-    <section class="friday" data-day="5">
+  <main class="days" id="days">
+    <section class="friday" data-day="5" id="friday">
       <h2>الجمعة</h2>
       <p>إجازة، ما فيها مقررات.</p>
     </section>
-
   </main>
 
-  <p class="foot">علامات الإنجاز تنحفظ في هذا المتصفح فقط. تيسير العلام نحو 10 صفحات يوميًا، والأسماء الحسنى نحو 6 صفحات، وحفظ العمدة صفحتان يوميًا مع تثبيت كامل يوم الخميس.</p>
+  <noscript><p class="foot">الجدول يحتاج تشغيل JavaScript في المتصفح.</p></noscript>
+  <p class="foot">التوزيع والمذهب وعلامات الإنجاز تنحفظ في هذا المتصفح فقط. الحفظ صفحتان يوميًا من عمدة الأحكام، وتثبيت كامل يوم الخميس.</p>
 </div>
+
+<dialog id="mad" aria-labelledby="mad-title">
+  <h1 id="mad-title" tabindex="-1">إيش مذهبك؟</h1>
+  <p>نرتّب لك فقه العبادات على سلسلة مذهبك، وباقي المقررات واحدة للكل.</p>
+  <form method="dialog" class="mad-grid">
+    <button value="hanafi">الحنفي</button>
+    <button value="maliki">المالكي</button>
+    <button value="shafii">الشافعي</button>
+    <button value="hanbali">الحنبلي</button>
+  </form>
+  <div class="mad-foot">
+    <p>تقدر تغيّره بعدين من أعلى الصفحة.</p>
+    <form method="dialog" id="mad-cancel" hidden><button class="ghost" value="">إلغاء</button></form>
+  </div>
+</dialog>
 
 <script>
 (function(){
-  var KEY = 'week1-plan-v1';
-  var state = {};
-  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  var DAYS = [
+    {k:'sat', n:'السبت',    m:'سبت',    d:6},
+    {k:'sun', n:'الأحد',    m:'أحد',    d:0},
+    {k:'mon', n:'الاثنين',  m:'اثنين',  d:1},
+    {k:'tue', n:'الثلاثاء', m:'ثلاثاء', d:2},
+    {k:'wed', n:'الأربعاء', m:'أربعاء', d:3},
+    {k:'thu', n:'الخميس',   m:'خميس',   d:4}
+  ];
+  var ORDER = DAYS.map(function(d){ return d.k; });
+  var MAD = {hanafi:'الحنفي', maliki:'المالكي', shafii:'الشافعي', hanbali:'الحنبلي'};
 
-  var boxes = Array.prototype.slice.call(document.querySelectorAll('.tasks input'));
-  var doneEl = document.getElementById('done');
-  var totalEl = document.getElementById('total');
-  var fill = document.getElementById('fill');
-  totalEl.textContent = boxes.length;
+  // Daily memorization: fixed, never moved by the distribution.
+  var HIFZ = {
+    sat:['حفظ عمدة الأحكام','ص 13 إلى 14'],
+    sun:['حفظ عمدة الأحكام','ص 15 إلى 16'],
+    mon:['حفظ عمدة الأحكام','ص 17 إلى 18'],
+    tue:['حفظ عمدة الأحكام','ص 19 إلى 20'],
+    wed:['حفظ عمدة الأحكام','ص 21 إلى 23'],
+    thu:['تثبيت حفظ عمدة الأحكام','مراجعة ص 13 إلى 23 كاملة']
+  };
 
-  function update(){
-    var done = 0;
-    document.querySelectorAll('.day').forEach(function(card){
-      var bs = card.querySelectorAll('.tasks input');
-      var n = 0;
-      bs.forEach(function(b){ if (b.checked) n++; });
-      done += n;
-      card.querySelector('.count').textContent = n === bs.length ? 'تم ✓' : (n + ' من ' + bs.length);
-      card.classList.toggle('is-done', n === bs.length);
+  function pages(ch){ return function(a, b){ return 'ص ' + ch[a][0] + ' إلى ' + ch[b][1]; }; }
+  function ordinal(prefix, both){
+    var o = ['الأول','الثاني'];
+    return function(a, b){ return a === b ? prefix + o[a] : both; };
+  }
+  var AYAT = [{s:'القمر',a:1,b:32},{s:'القمر',a:33,b:55},{s:'الرحمن',a:1,b:45},{s:'الرحمن',a:46,b:78}];
+  var FULL = {'القمر':55, 'الرحمن':78};
+  var FIQH_SHAFII = [[1,3],[4,6],[7,9],[10,12],[13,14],[15,16]];
+
+  // Each course = its week-one portion cut into ordered chunks (n). Assigning a course to k days
+  // hands each day a consecutive run of chunks, so the portion splits by itself.
+  var COURSES = [
+    {id:'taysir', name:'تيسير العلام', sec:'sharia', n:6,
+      fmt:pages([[5,14],[15,24],[25,34],[35,44],[45,54],[55,65]])},
+    {id:'fiqh', name:'فقه العبادات', sec:'sharia', n:6, fmt:function(a, b, i, k){
+      if (state.mad === 'shafii') return 'المقاطع ' + FIQH_SHAFII[a][0] + ' إلى ' + FIQH_SHAFII[b][1];
+      if (!MAD[state.mad]) return 'اختر مذهبك من أعلى الصفحة';
+      return 'مقاطع الأسبوع الأول من سلسلة المذهب ' + MAD[state.mad] + (k > 1 ? '، الجزء ' + i + ' من ' + k : '');
+    }},
+    {id:'markaz', name:'مركزيات الإصلاح', sec:'manhaj', n:2, lim:'أقصاه يومين',
+      fmt:ordinal('المقطع ', 'المقطعان الأول والثاني')},
+    {id:'tafsir', name:'تفسير السعدي', sec:'tazkiya', n:4, lim:'أقصاه 4 أيام', fmt:function(a, b){
+      var g = [];
+      for (var x = a; x <= b; x++) {
+        var c = AYAT[x], last = g[g.length - 1];
+        if (last && last.s === c.s) last.b = c.b; else g.push({s:c.s, a:c.a, b:c.b});
+      }
+      return g.map(function(r){
+        return r.a === 1 && r.b === FULL[r.s] ? 'سورة ' + r.s + ' كاملة' : 'سورة ' + r.s + '، الآيات ' + r.a + ' إلى ' + r.b;
+      }).join('، ثم ');
+    }},
+    {id:'asma', name:'ولله الأسماء الحسنى فادعوه بها', short:'الأسماء الحسنى', sec:'tazkiya', n:6,
+      fmt:pages([[5,11],[12,17],[18,23],[24,29],[30,35],[36,42]])},
+    {id:'majlis', name:'مجلس الاستهداء الأسبوعي', short:'مجلس الاستهداء', sec:'tazkiya', n:1, lim:'يوم واحد',
+      fmt:function(){ return 'مجلس واحد في الأسبوع، في يوم موعده'; }},
+    {id:'minhaj', name:'مراجعة المنهاج من ميراث النبوة', short:'مراجعة المنهاج', sec:'review', n:2, lim:'أقصاه يومين',
+      fmt:ordinal('الباب ', 'البابان الأول والثاني')},
+    {id:'madkhal', name:'مراجعة ملخص المدخل إلى الفقه الإسلامي', short:'مراجعة المدخل', sec:'review', n:2, lim:'أقصاه يومين',
+      fmt:function(a, b){ return a === b ? (a ? 'النصف الثاني' : 'النصف الأول') : 'الملخص كاملًا'; }}
+  ];
+  var BY = {};
+  COURSES.forEach(function(c){ BY[c.id] = c; });
+
+  // Suggested start: one main course per day; the short reviews and the weekly majlis share the last two days.
+  var SUGGESTED = {taysir:['sat'], fiqh:['sun'], tafsir:['mon'], asma:['tue'], markaz:['wed'], minhaj:['wed'], madkhal:['thu'], majlis:['thu']};
+
+  var KEY = 'week1-plan-v2';
+  var state = null;
+  try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!state || typeof state !== 'object') state = {};
+  if (!state.assign || typeof state.assign !== 'object') state.assign = copy(SUGGESTED);
+  if (!state.done || typeof state.done !== 'object') state.done = {};
+  if (!MAD[state.mad]) state.mad = '';
+  COURSES.forEach(function(c){ state.assign[c.id] = tidy(c, state.assign[c.id]); });
+
+  function copy(o){ return JSON.parse(JSON.stringify(o)); }
+  function tidy(c, list){
+    list = Array.isArray(list) ? list : [];
+    return ORDER.filter(function(k){ return list.indexOf(k) > -1; }).slice(0, c.n);
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function clearDone(cid){
+    Object.keys(state.done).forEach(function(k){ if (k.split(':')[1] === cid) delete state.done[k]; });
+  }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function courseName(c){
+    if (c.id === 'fiqh') return MAD[state.mad] ? 'فقه العبادات ' + MAD[state.mad] : 'فقه العبادات';
+    return c.name;
+  }
+  function split(c){
+    var days = state.assign[c.id], k = days.length, out = {}, s = 0;
+    days.forEach(function(dk, i){
+      var size = Math.floor(c.n / k) + (i < c.n % k ? 1 : 0);
+      out[dk] = c.fmt(s, s + size - 1, i + 1, k);
+      s += size;
     });
-    doneEl.textContent = done;
-    fill.style.inlineSize = (boxes.length ? done / boxes.length * 100 : 0) + '%';
+    return out;
   }
 
-  boxes.forEach(function(b){
-    if (state[b.id]) b.checked = true;
-    b.addEventListener('change', function(){
-      state[b.id] = b.checked;
-      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-      update();
+  var todayIdx = new Date().getDay();
+  var matrix = document.getElementById('matrix');
+  var daysEl = document.getElementById('days');
+  var friday = document.getElementById('friday');
+  var plan = document.getElementById('plan');
+  var dlg = document.getElementById('mad');
+
+  /* ---------- Distribution grid ---------- */
+  function buildMatrix(){
+    var head = el('div', 'mx-row mx-head');
+    head.setAttribute('aria-hidden', 'true');
+    head.append(el('span'));
+    DAYS.forEach(function(d){
+      var s = el('span', 'dh', d.m);
+      if (d.d === todayIdx) s.classList.add('is-today');
+      head.append(s);
     });
+
+    var fixed = el('div', 'mx-row mx-fixed s-sharia');
+    var fn = el('span', 'mx-name');
+    fn.append(el('span', 'mx-title', 'حفظ عمدة الأحكام'));
+    fixed.append(fn, el('span', 'mx-all', 'ثابت كل يوم'));
+    matrix.append(head, fixed);
+
+    COURSES.forEach(function(c){
+      var row = el('div', 'mx-row s-' + c.sec);
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-labelledby', 'n-' + c.id);
+      var nm = el('span', 'mx-name');
+      nm.id = 'n-' + c.id;
+      nm.append(el('span', 'mx-title', c.short || c.name));
+      if (c.lim) nm.append(el('span', 'mx-lim', c.lim));
+      row.append(nm);
+      DAYS.forEach(function(d){
+        var lab = el('label', 'cell');
+        var i = el('input', 'box');
+        i.type = 'checkbox';
+        i.dataset.c = c.id;
+        i.dataset.d = d.k;
+        lab.append(i, el('span', 'sr', d.n));
+        row.append(lab);
+      });
+      matrix.append(row);
+    });
+  }
+
+  function syncMatrix(){
+    matrix.querySelectorAll('input[data-c]').forEach(function(i){
+      var c = BY[i.dataset.c], a = state.assign[c.id];
+      i.checked = a.indexOf(i.dataset.d) > -1;
+      i.disabled = c.n > 1 && !i.checked && a.length >= c.n;
+    });
+    var left = COURSES.filter(function(c){ return !state.assign[c.id].length; })
+                      .map(function(c){ return c.short || c.name; });
+    var st = document.getElementById('status');
+    st.textContent = left.length ? 'باقي بدون يوم: ' + left.join('، ') : 'كل مقرر له يوم';
+    st.classList.toggle('is-left', left.length > 0);
+  }
+
+  matrix.addEventListener('change', function(e){
+    var i = e.target;
+    if (!i.matches('input[data-c]')) return;
+    var c = BY[i.dataset.c], a = state.assign[c.id].slice(), d = i.dataset.d;
+    if (i.checked) {
+      if (c.n === 1) a = [d];
+      else if (a.length < c.n) a.push(d);
+    } else {
+      a = a.filter(function(k){ return k !== d; });
+    }
+    state.assign[c.id] = tidy(c, a);
+    clearDone(c.id);
+    save();
+    syncMatrix();
+    renderDays();
   });
 
-  var today = document.querySelector('[data-day="' + new Date().getDay() + '"]');
-  if (today) {
-    today.classList.add('is-today');
-    var pill = document.createElement('span');
-    pill.className = 'pill';
-    pill.textContent = 'اليوم';
-    var name = today.querySelector('.day-name') || today;
-    name.appendChild(pill);
+  document.getElementById('suggest').addEventListener('click', function(){
+    COURSES.forEach(function(c){
+      if (state.assign[c.id].join() !== SUGGESTED[c.id].join()) clearDone(c.id);
+    });
+    state.assign = copy(SUGGESTED);
+    save(); syncMatrix(); renderDays();
+  });
+  document.getElementById('clear').addEventListener('click', function(){
+    COURSES.forEach(function(c){ state.assign[c.id] = []; clearDone(c.id); });
+    save(); syncMatrix(); renderDays();
+  });
+
+  plan.open = state.open !== false;
+  plan.addEventListener('toggle', function(){ state.open = plan.open; save(); });
+
+  /* ---------- Day cards ---------- */
+  function task(sec, key, name, sub){
+    var li = el('li', 's-' + sec);
+    var lab = el('label');
+    var inp = el('input', 'box');
+    inp.type = 'checkbox';
+    inp.dataset.key = key;
+    inp.checked = !!state.done[key];
+    var t = el('span', 't');
+    t.append(el('span', 't-name', name), el('span', 't-sub', sub));
+    lab.append(inp, t);
+    li.append(lab);
+    return li;
   }
 
-  update();
+  function renderDays(){
+    var parts = {};
+    COURSES.forEach(function(c){ parts[c.id] = split(c); });
+    var frag = document.createDocumentFragment();
+
+    DAYS.forEach(function(d){
+      var card = el('article', 'day');
+      card.dataset.day = d.d;
+      var head = el('div', 'day-head');
+      var nm = el('div', 'day-name');
+      nm.append(el('h2', null, d.n));
+      if (d.d === todayIdx) { card.classList.add('is-today'); nm.append(el('span', 'pill', 'اليوم')); }
+      head.append(nm, el('span', 'count'));
+
+      var ul = el('ul', 'tasks'), any = false;
+      COURSES.forEach(function(c){
+        var p = parts[c.id][d.k];
+        if (p == null) return;
+        any = true;
+        ul.append(task(c.sec, d.k + ':' + c.id, courseName(c), p));
+      });
+      if (!any) {
+        var li = el('li', 'empty');
+        li.append(el('span', null, 'ما اخترت مقرر لهذا اليوم.'));
+        var b = el('button', 'link', 'اختر من التوزيع');
+        b.type = 'button';
+        b.dataset.pick = d.k;
+        li.append(b);
+        ul.append(li);
+      }
+      ul.append(task('sharia', d.k + ':hifz', HIFZ[d.k][0], HIFZ[d.k][1]));
+
+      card.append(head, ul);
+      frag.append(card);
+    });
+
+    daysEl.querySelectorAll('.day').forEach(function(x){ x.remove(); });
+    daysEl.insertBefore(frag, friday);
+    updateCounts();
+  }
+
+  function updateCounts(){
+    var all = 0, done = 0;
+    daysEl.querySelectorAll('.day').forEach(function(card){
+      var bs = card.querySelectorAll('.tasks .box'), n = 0;
+      bs.forEach(function(b){ if (b.checked) n++; });
+      all += bs.length; done += n;
+      card.querySelector('.count').textContent = n === bs.length ? 'تم ✓' : n + ' من ' + bs.length;
+      card.classList.toggle('is-done', n === bs.length);
+    });
+    document.getElementById('done').textContent = done;
+    document.getElementById('total').textContent = all;
+    document.getElementById('fill').style.inlineSize = (all ? done / all * 100 : 0) + '%';
+  }
+
+  daysEl.addEventListener('change', function(e){
+    var b = e.target;
+    if (!b.matches('.tasks .box')) return;
+    if (b.checked) state.done[b.dataset.key] = true; else delete state.done[b.dataset.key];
+    save();
+    updateCounts();
+  });
+
+  daysEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-pick]');
+    if (!b) return;
+    plan.open = true;
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    plan.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'});
+    var target = matrix.querySelector('input[data-d="' + b.dataset.pick + '"]:not(:disabled):not(:checked)');
+    if (target) target.focus({preventScroll: true});
+  });
+
+  if (todayIdx === 5) friday.classList.add('is-today');
+
+  /* ---------- Madhhab ---------- */
+  var madOpen = document.getElementById('mad-open');
+  function renderMad(){
+    var has = !!MAD[state.mad];
+    document.getElementById('mad-line').hidden = false;
+    document.getElementById('mad-text').textContent = has ? 'المذهب ' + MAD[state.mad] : 'ما اخترت مذهبك.';
+    madOpen.textContent = has ? 'تغيير' : 'اختر مذهبك';
+    document.getElementById('mad-cancel').hidden = !has;
+    dlg.querySelectorAll('.mad-grid button').forEach(function(b){
+      b.setAttribute('aria-current', b.value === state.mad ? 'true' : 'false');
+      b.autofocus = has && b.value === state.mad;
+    });
+    document.getElementById('mad-title').autofocus = !has;
+  }
+
+  dlg.addEventListener('close', function(){
+    var v = dlg.returnValue;
+    dlg.returnValue = '';
+    if (!MAD[v] || v === state.mad) return;
+    state.mad = v;
+    clearDone('fiqh');
+    save();
+    renderMad();
+    renderDays();
+  });
+
+  // Invoker commands open the dialog natively; older browsers get the same behaviour from script.
+  if (!('commandForElement' in HTMLButtonElement.prototype)) {
+    madOpen.addEventListener('click', function(){ dlg.showModal(); });
+  }
+
+  buildMatrix();
+  syncMatrix();
+  renderMad();
+  renderDays();
+  if (!state.mad) dlg.showModal();
 })();
 </script>
 </body>

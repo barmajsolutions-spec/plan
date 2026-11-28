@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="جدول مقررات الأسبوع الأول على ستة أيام، والجمعة إجازة.">
+<title>خطة الأسبوع الأول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}</style>
+<style>
+/* Layout: header (title, progress, legend) then six day cards in a 3 / 2 / 1 column grid; Friday closes the grid as one slim full-width band. */
+:root{
+  --bg:#F3F5F3; --surface:#FFFFFF; --ink:#16201C; --muted:#5B6862; --line:#DCE2DE; --track:#E3E8E5;
+  --sharia:#1E6E5A; --manhaj:#2D5CA6; --tazkiya:#93640F; --review:#74469A;
+  --display:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+  --body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1412; --surface:#161D1A; --ink:#E6ECE8; --muted:#9AA7A0; --line:#28322D; --track:#232C28;
+    --sharia:#5FC3A5; --manhaj:#88AAEA; --tazkiya:#D8AD57; --review:#BA98DB;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1412; --surface:#161D1A; --ink:#E6ECE8; --muted:#9AA7A0; --line:#28322D; --track:#232C28;
+  --sharia:#5FC3A5; --manhaj:#88AAEA; --tazkiya:#D8AD57; --review:#BA98DB;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.7}
+::selection{background:var(--sharia); color:var(--surface)}
+
+.wrap{
+  max-width:1120px; margin-inline:auto;
+  padding-block:40px 56px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:grid; gap:28px;
+}
+
+/* Header */
+.top{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:20px}
+.top-text{display:grid; gap:6px; min-width:0}
+h1{font-family:var(--display); font-weight:700; font-size:clamp(2.1rem, 5vw, 3rem); line-height:1.25; margin:0; text-wrap:balance}
+.lede{margin:0; color:var(--muted); max-width:58ch}
+.btn{
+  display:inline-flex; align-items:center; min-height:46px; padding-inline:20px;
+  border-radius:10px; background:var(--ink); color:var(--bg);
+  font-weight:600; text-decoration:none; white-space:nowrap;
+}
+.btn:hover{opacity:.88}
+.btn:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+
+.meta{display:grid; gap:14px; padding-block:18px; border-block:1px solid var(--line)}
+.progress{display:grid; gap:8px}
+.progress-label{margin:0; font-weight:500; font-variant-numeric:tabular-nums}
+.progress-label b{font-weight:600}
+.bar{height:6px; border-radius:99px; background:var(--track); overflow:hidden}
+.bar span{display:block; height:100%; inline-size:0; background:var(--ink); border-radius:99px; transition:inline-size .35s cubic-bezier(.2,.8,.2,1)}
+.legend{display:flex; flex-wrap:wrap; gap:8px 22px; margin:0; padding:0; list-style:none; font-size:.92rem; color:var(--muted)}
+.legend li{display:flex; align-items:center; gap:8px}
+.legend i{inline-size:12px; block-size:12px; border-radius:3px; border:2px solid var(--c)}
+
+/* Days */
+.days{display:grid; gap:16px; grid-template-columns:1fr}
+@media (min-width:640px){ .days{grid-template-columns:repeat(2, minmax(0,1fr))} }
+@media (min-width:980px){ .days{grid-template-columns:repeat(3, minmax(0,1fr))} }
+
+.day{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px 6px; min-width:0}
+.day.is-today{border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
+.day-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+.day-name{display:flex; align-items:center; gap:10px}
+.day h2{font-family:var(--display); font-weight:700; font-size:1.65rem; line-height:1.2; margin:0}
+.pill{font-size:.78rem; font-weight:600; line-height:1; padding:6px 10px; border-radius:99px; background:var(--ink); color:var(--bg)}
+.count{color:var(--muted); font-size:.9rem; font-variant-numeric:tabular-nums; white-space:nowrap}
+.day.is-done .count{color:var(--sharia); font-weight:600}
+
+.tasks{list-style:none; margin:0; padding:0}
+.tasks li + li{border-top:1px solid var(--line)}
+.tasks label{display:grid; grid-template-columns:22px minmax(0,1fr); gap:12px; align-items:start; padding-block:11px; min-height:46px; cursor:pointer}
+.tasks input{
+  appearance:none; -webkit-appearance:none; margin:3px 0 0;
+  inline-size:20px; block-size:20px; border-radius:5px;
+  border:2px solid var(--c); background:transparent; cursor:pointer;
+  transition:background-color .15s ease, box-shadow .15s ease;
+}
+.tasks input:checked{background:var(--c); box-shadow:inset 0 0 0 3px var(--surface)}
+.tasks input:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+.t{display:grid; gap:1px; min-width:0}
+.t-name{font-weight:600}
+.t-sub{color:var(--muted); font-size:.9rem; font-variant-numeric:tabular-nums}
+.tasks label:has(input:checked) .t-name{color:var(--muted); text-decoration:line-through; text-decoration-thickness:1px}
+
+.s-sharia{--c:var(--sharia)} .s-manhaj{--c:var(--manhaj)} .s-tazkiya{--c:var(--tazkiya)} .s-review{--c:var(--review)}
+
+.friday{
+  grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px;
+  border:1px dashed var(--line); border-radius:12px; padding:14px 18px;
+}
+.friday.is-today{border-style:solid; border-color:var(--ink)}
+.friday h2{font-family:var(--display); font-weight:700; font-size:1.65rem; line-height:1.2; margin:0}
+.friday p{margin:0; color:var(--muted)}
+
+.foot{margin:0; color:var(--muted); font-size:.88rem; max-width:70ch}
+
+@media (prefers-reduced-motion: reduce){ .bar span, .tasks input{transition:none} }
+</style>
+</head>
+<body>
+
+<div class="wrap" dir="rtl" lang="ar">
+
+  <header class="top">
+    <div class="top-text">
+      <h1>خطة الأسبوع الأول</h1>
+      <p class="lede">ستة أيام من السبت إلى الخميس، والجمعة إجازة. الفقه على سلسلة الشافعي فقط، وكل يوم فيه نصيب من الأقسام الأربعة تقريبًا.</p>
+    </div>
+    <a class="btn" href="https://t.me/c/4340702608/387" target="_blank" rel="noopener">روابط المواد</a>
+  </header>
+
+  <section class="meta" aria-label="التقدم">
+    <div class="progress">
+      <p class="progress-label">أنجزت <b id="done">0</b> من <b id="total">35</b> مهمة</p>
+      <div class="bar" aria-hidden="true"><span id="fill"></span></div>
+    </div>
+    <ul class="legend">
+      <li class="s-sharia"><i></i>القسم الشرعي</li>
+      <li class="s-manhaj"><i></i>المنهجي الإصلاحي</li>
+      <li class="s-tazkiya"><i></i>التزكوي</li>
+      <li class="s-review"><i></i>المراجعة</li>
+    </ul>
+  </section>
+
+  <main class="days">
+
+    <article class="day" data-day="6">
+      <div class="day-head"><div class="day-name"><h2>السبت</h2></div><span class="count">0 من 6</span></div>
+      <ul class="tasks">
+        <li class="s-sharia"><label><input type="checkbox" id="sat-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 5 إلى 14</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="sat-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 13 إلى 14</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="sat-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 1 إلى 3</span></span></label></li>
+        <li class="s-manhaj"><label><input type="checkbox" id="sat-4"><span class="t"><span class="t-name">مركزيات الإصلاح</span><span class="t-sub">المقطع الأول</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="sat-5"><span class="t"><span class="t-name">تفسير السعدي</span><span class="t-sub">سورة القمر، الآيات 1 إلى 32</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="sat-6"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 5 إلى 11</span></span></label></li>
+      </ul>
+    </article>
+
+    <article class="day" data-day="0">
+      <div class="day-head"><div class="day-name"><h2>الأحد</h2></div><span class="count">0 من 6</span></div>
+      <ul class="tasks">
+        <li class="s-sharia"><label><input type="checkbox" id="sun-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 15 إلى 24</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="sun-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 15 إلى 16</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="sun-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 4 إلى 6</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="sun-4"><span class="t"><span class="t-name">تفسير السعدي</span><span class="t-sub">سورة القمر، الآيات 33 إلى 55</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="sun-5"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 12 إلى 17</span></span></label></li>
+        <li class="s-review"><label><input type="checkbox" id="sun-6"><span class="t"><span class="t-name">مراجعة المنهاج من ميراث النبوة</span><span class="t-sub">الباب الأول</span></span></label></li>
+      </ul>
+    </article>
+
+    <article class="day" data-day="1">
+      <div class="day-head"><div class="day-name"><h2>الاثنين</h2></div><span class="count">0 من 6</span></div>
+      <ul class="tasks">
+        <li class="s-sharia"><label><input type="checkbox" id="mon-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 25 إلى 34</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="mon-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 17 إلى 18</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="mon-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 7 إلى 9</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="mon-4"><span class="t"><span class="t-name">تفسير السعدي</span><span class="t-sub">سورة الرحمن، الآيات 1 إلى 45</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="mon-5"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 18 إلى 23</span></span></label></li>
+        <li class="s-review"><label><input type="checkbox" id="mon-6"><span class="t"><span class="t-name">مراجعة ملخص المدخل إلى الفقه الإسلامي</span><span class="t-sub">النصف الأول</span></span></label></li>
+      </ul>
+    </article>
+
+    <article class="day" data-day="2">
+      <div class="day-head"><div class="day-name"><h2>الثلاثاء</h2></div><span class="count">0 من 6</span></div>
+      <ul class="tasks">
+        <li class="s-sharia"><label><input type="checkbox" id="tue-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 35 إلى 44</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="tue-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 19 إلى 20</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="tue-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 10 إلى 12</span></span></label></li>
+        <li class="s-manhaj"><label><input type="checkbox" id="tue-4"><span class="t"><span class="t-name">مركزيات الإصلاح</span><span class="t-sub">المقطع الثاني</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="tue-5"><span class="t"><span class="t-name">تفسير السعدي</span><span class="t-sub">سورة الرحمن، الآيات 46 إلى 78</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="tue-6"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 24 إلى 29</span></span></label></li>
+      </ul>
+    </article>
+
+    <article class="day" data-day="3">
+      <div class="day-head"><div class="day-name"><h2>الأربعاء</h2></div><span class="count">0 من 6</span></div>
+      <ul class="tasks">
+        <li class="s-sharia"><label><input type="checkbox" id="wed-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 45 إلى 54</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="wed-2"><span class="t"><span class="t-name">حفظ عمدة الأحكام</span><span class="t-sub">ص 21 إلى 23</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="wed-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 13 إلى 14</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="wed-4"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 30 إلى 35</span></span></label></li>
+        <li class="s-review"><label><input type="checkbox" id="wed-5"><span class="t"><span class="t-name">مراجعة المنهاج من ميراث النبوة</span><span class="t-sub">الباب الثاني</span></span></label></li>
+        <li class="s-review"><label><input type="checkbox" id="wed-6"><span class="t"><span class="t-name">مراجعة ملخص المدخل إلى الفقه الإسلامي</span><span class="t-sub">النصف الثاني</span></span></label></li>
+      </ul>
+    </article>
+
+    <article class="day" data-day="4">
+      <div class="day-head"><div class="day-name"><h2>الخميس</h2></div><span class="count">0 من 5</span></div>
+      <ul class="tasks">
+        <li class="s-sharia"><label><input type="checkbox" id="thu-1"><span class="t"><span class="t-name">تيسير العلام</span><span class="t-sub">ص 55 إلى 65</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="thu-2"><span class="t"><span class="t-name">تثبيت حفظ عمدة الأحكام</span><span class="t-sub">مراجعة ص 13 إلى 23 كاملة</span></span></label></li>
+        <li class="s-sharia"><label><input type="checkbox" id="thu-3"><span class="t"><span class="t-name">فقه العبادات الشافعي</span><span class="t-sub">المقاطع 15 إلى 16</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="thu-4"><span class="t"><span class="t-name">مجلس الاستهداء الأسبوعي</span><span class="t-sub">انقله ليوم المجلس لو موعده غير الخميس</span></span></label></li>
+        <li class="s-tazkiya"><label><input type="checkbox" id="thu-5"><span class="t"><span class="t-name">ولله الأسماء الحسنى فادعوه بها</span><span class="t-sub">ص 36 إلى 42</span></span></label></li>
+      </ul>
+    </article>
+
+    <section class="friday" data-day="5">
+      <h2>الجمعة</h2>
+      <p>إجازة، ما فيها مقررات.</p>
+    </section>
+
+  </main>
+
+  <p class="foot">علامات الإنجاز تنحفظ في هذا المتصفح فقط. تيسير العلام نحو 10 صفحات يوميًا، والأسماء الحسنى نحو 6 صفحات، وحفظ العمدة صفحتان يوميًا مع تثبيت كامل يوم الخميس.</p>
+</div>
+
+<script>
+(function(){
+  var KEY = 'week1-plan-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.tasks input'));
+  var doneEl = document.getElementById('done');
+  var totalEl = document.getElementById('total');
+  var fill = document.getElementById('fill');
+  totalEl.textContent = boxes.length;
+
+  function update(){
+    var done = 0;
+    document.querySelectorAll('.day').forEach(function(card){
+      var bs = card.querySelectorAll('.tasks input');
+      var n = 0;
+      bs.forEach(function(b){ if (b.checked) n++; });
+      done += n;
+      card.querySelector('.count').textContent = n === bs.length ? 'تم ✓' : (n + ' من ' + bs.length);
+      card.classList.toggle('is-done', n === bs.length);
+    });
+    doneEl.textContent = done;
+    fill.style.inlineSize = (boxes.length ? done / boxes.length * 100 : 0) + '%';
+  }
+
+  boxes.forEach(function(b){
+    if (state[b.id]) b.checked = true;
+    b.addEventListener('change', function(){
+      state[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      update();
+    });
+  });
+
+  var today = document.querySelector('[data-day="' + new Date().getDay() + '"]');
+  if (today) {
+    today.classList.add('is-today');
+    var pill = document.createElement('span');
+    pill.className = 'pill';
+    pill.textContent = 'اليوم';
+    var name = today.querySelector('.day-name') || today;
+    name.appendChild(pill);
+  }
+
+  update();
+})();
+</script>
+</body>
+</html>
